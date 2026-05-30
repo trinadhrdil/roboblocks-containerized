@@ -3,35 +3,48 @@ export const toolbox = {
   contents: [
     {
       kind: "category",
-      name: "Logic",
-      colour: "#8b5cf6",
+      name: "Control",
+      colour: "#22c55e",
       contents: [
-        {
-          kind: "block",
-          type: "controls_if",
-        },
+        { kind: "block", type: "arduino_start" },
+        { kind: "block", type: "arduino_loop" },
+        { kind: "block", type: "arduino_delay" },
       ],
     },
     {
       kind: "category",
-      name: "Loops",
+      name: "GPIO",
+      colour: "#ef4444",
+      contents: [
+        { kind: "block", type: "arduino_digital_write" },
+        { kind: "block", type: "arduino_analog_read" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "Variables",
+      colour: "#f59e0b",
+      contents: [
+        { kind: "block", type: "arduino_variable_set" },
+        { kind: "block", type: "arduino_variable_get" },
+        { kind: "block", type: "arduino_number" },
+      ],
+    },
+    {
+      kind: "category",
+      name: "Logic",
       colour: "#3b82f6",
       contents: [
-        {
-          kind: "block",
-          type: "controls_repeat_ext",
-        },
+        { kind: "block", type: "arduino_if" },
+        { kind: "block", type: "arduino_compare" },
       ],
     },
     {
       kind: "category",
-      name: "Math",
+      name: "Communication",
       colour: "#10b981",
       contents: [
-        {
-          kind: "block",
-          type: "math_number",
-        },
+        { kind: "block", type: "arduino_serial_print" },
       ],
     },
   ],

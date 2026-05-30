@@ -10,7 +10,7 @@ const Navbar = () => {
       <div className="flex items-center gap-3">
         <Image src={"/logo.png"} alt="logo" width={30} height={30} />
         <div className="text-xl font-semibold">
-          Robo<span className="text-cyan-500">Blocks</span>
+          Robo<span className="text-cyan-600">Blocks</span>
         </div>
       </div>
     </div>
