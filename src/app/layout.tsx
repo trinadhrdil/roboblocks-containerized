@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Inter, Noto_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/src/components/ThemeProvider";
+import AuthProvider from "../providers/AuthProvider";
 
 const notoSansHeading = Noto_Sans({
   subsets: ["latin"],
@@ -32,7 +33,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html suppressHydrationWarning
+    <html
+      suppressHydrationWarning
       lang="en"
       className={cn(
         "h-full",
@@ -51,7 +53,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}{" "}
+          <AuthProvider>{children}</AuthProvider>
         </ThemeProvider>
       </body>
     </html>

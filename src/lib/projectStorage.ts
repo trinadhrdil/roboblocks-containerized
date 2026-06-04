@@ -1,7 +1,7 @@
-const KEY = "roboblocks_projects";
+const key = "roboblocks_projects";
 
 export const getProjects = (): any[] => {
-  const raw = localStorage.getItem(KEY);
+  const raw = localStorage.getItem(key);
   if (!raw) return [];
   return JSON.parse(raw);
 };
@@ -16,12 +16,12 @@ export const saveProject = (project: any): void => {
     all.unshift(project);
   }
 
-  localStorage.setItem(KEY, JSON.stringify(all));
+  localStorage.setItem(key, JSON.stringify(all));
 };
 
 export const deleteProject = (id: string): void => {
   const filtered = getProjects().filter((p) => p.id !== id);
-  localStorage.setItem(KEY, JSON.stringify(filtered));
+  localStorage.setItem(key, JSON.stringify(filtered));
 };
 
 export const getProjectById = (id: string): any | null => {
