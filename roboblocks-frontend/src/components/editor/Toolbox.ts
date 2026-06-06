@@ -1,4 +1,4 @@
-import { Power } from "lucide-react";
+import { AudioWaveform, Cable, Cpu, Power, Variable } from "lucide-react";
 
 export const toolbox = {
   kind: "categoryToolbox",
@@ -17,7 +17,7 @@ export const toolbox = {
     {
       kind: "category",
       name: "GPIO",
-      icon: Power,
+      icon: Cable,
       colour: "#ef4444",
       contents: [
         { kind: "block", type: "arduino_digital_write" },
@@ -27,7 +27,7 @@ export const toolbox = {
     {
       kind: "category",
       name: "Variables",
-      icon: Power,
+      icon: Variable,
       colour: "#f59e0b",
       contents: [
         { kind: "block", type: "arduino_variable_set" },
@@ -38,7 +38,7 @@ export const toolbox = {
     {
       kind: "category",
       name: "Logic",
-      icon: Power,
+      icon: Cpu,
       colour: "#3b82f6",
       contents: [
         { kind: "block", type: "arduino_if" },
@@ -48,7 +48,7 @@ export const toolbox = {
     {
       kind: "category",
       name: "Communication",
-      icon: Power,
+      icon: AudioWaveform,
       colour: "#10b981",
       contents: [{ kind: "block", type: "arduino_serial_print" }],
     },

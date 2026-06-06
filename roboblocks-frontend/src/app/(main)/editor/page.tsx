@@ -71,7 +71,7 @@ export default function EditorPage() {
           <Workspace workspaceRef={workspaceRef} onGenerateCode={setCode} />
         </div>
 
-        <div className="w-[380px] flex flex-col shrink-0">
+        <div className="w-[400px] flex flex-col shrink-0">
           <div className="h-8 bg-[#111] flex items-center px-4 shrink-0 border-b border-[#222]">
             <span className="text-[11px] text-gray-500 font-mono tracking-widest">
               ARDUINO C++

@@ -53,9 +53,11 @@ export default function Workspace({ workspaceRef }: Props) {
     const workspace = Blockly.inject(blocklyRef.current, {
       toolbox: {
         kind: "flyoutToolbox",
-        contents: [],
+        contents: toolbox.contents[0].contents,
       },
       trashcan: true,
+
+      scrollbars: true,
 
       renderer: "zelos",
 
@@ -75,6 +77,16 @@ export default function Workspace({ workspaceRef }: Props) {
         colour: "#27272a",
         snap: true,
       },
+    });
+
+    workspace.addChangeListener((event) => {
+      if (event.type === Blockly.Events.BLOCK_DRAG) {
+        const dragEvent = event as any;
+
+        if (dragEvent.isStart) {
+          workspace.getFlyout()?.setVisible(false);
+        }
+      }
     });
 
     workspaceRef.current = workspace;
@@ -97,8 +109,18 @@ export default function Workspace({ workspaceRef }: Props) {
     block.type.toLowerCase().includes(search.toLowerCase()),
   );
 
+  const showCategory = (category: any) => {
+    if (!workspaceRef.current) return;
+
+    const flyout = workspaceRef.current.getFlyout();
+
+    if (!flyout) return;
+
+    flyout.show(category.contents);
+  };
+
   return (
-    <div className="flex h-[calc(100vh-4rem)] overflow-hidden">
+    <div className="flex h-[calc(100vh-7rem)] overflow-hidden">
       {/* Categories */}
       <div className="w-56 border-r border-zinc-800 bg-zinc-950 flex flex-col">
         <div className="p-3 border-b border-zinc-800">
@@ -115,63 +137,38 @@ export default function Workspace({ workspaceRef }: Props) {
               return (
                 <Button
                   key={category.name}
-                  variant={
-                    selectedCategory.name === category.name
-                      ? "secondary"
-                      : "ghost"
-                  }
-                  className="w-full justify-start gap-2"
-                  onClick={() => setSelectedCategory(category)}
+                  variant="ghost"
+                  size="lg"
+                  className="w-full justify-start gap-2 text-white transition-all"
+                  style={{
+                    backgroundColor:
+                      selectedCategory.name === category.name
+                        ? category.colour
+                        : category.colour + "15",
+                  }}
+                  onClick={() => {
+                    setSelectedCategory(category);
+                    showCategory(category);
+                  }}
                 >
-                  <Icon size={16} />
+                  <Icon
+                    size={16}
+                    style={{
+                      color:
+                        selectedCategory.name === category.name
+                          ? "white"
+                          : category.colour,
+                      transition: "all 0.2s",
+                      transform:
+                        selectedCategory.name === category.name
+                          ? "scale(1.3) rotate(-7deg)"
+                          : "scale(1)",
+                    }}
+                  />
                   {category.name}
                 </Button>
               );
             })}
-          </div>
-        </ScrollArea>
-      </div>
-
-      {/* Flyout */}
-      <div className="w-80 border-r border-zinc-800 bg-zinc-900 flex flex-col">
-        <div className="p-3 border-b border-zinc-800">
-          <div className="relative">
-            <Search size={16} className="absolute left-3 top-3 text-zinc-500" />
-
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search blocks..."
-              className="pl-9"
-            />
-          </div>
-        </div>
-
-        <ScrollArea className="flex-1">
-          <div className="p-3 space-y-3">
-            {filteredBlocks.map((block: any) => (
-              <div
-                key={block.type}
-                onClick={() => addBlock(block.type)}
-                className="
-              cursor-pointer
-              rounded-xl
-              border
-              border-zinc-700
-              bg-zinc-800
-              px-4
-              py-3
-              text-sm
-              font-medium
-              capitalize
-              transition-all
-              hover:bg-zinc-700
-              hover:border-zinc-500
-            "
-              >
-                {block.type.replace("arduino_", "").replaceAll("_", " ")}
-              </div>
-            ))}
           </div>
         </ScrollArea>
       </div>
