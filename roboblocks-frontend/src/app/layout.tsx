@@ -4,6 +4,9 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/src/components/ThemeProvider";
 import AuthProvider from "../providers/AuthProvider";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import AppSidebar from "../components/dashboard/AppSidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const notoSansHeading = Noto_Sans({
   subsets: ["latin"],
@@ -53,7 +56,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <TooltipProvider>{children}</TooltipProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

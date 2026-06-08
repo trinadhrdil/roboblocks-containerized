@@ -66,8 +66,8 @@ export default function EditorPage() {
         </Button>
       </nav>
 
-      <div className="flex flex-1 overflow-hidden">
-        <div className="flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden w-full">
+        <div className="flex-1 overflow-hidden w-full">
           <Workspace workspaceRef={workspaceRef} onGenerateCode={setCode} />
         </div>
 

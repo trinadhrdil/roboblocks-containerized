@@ -29,8 +29,8 @@ export default function AuthProvider({
 
   if (hasAccess === null) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <Loader size={40} className="animate-spin" />
+      <div className="flex items-center justify-center gap-2 h-screen">
+        <Loader size={40} className="animate-spin" /> Checking Authentication...
       </div>
     );
   }

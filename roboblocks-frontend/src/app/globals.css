@@ -171,3 +171,16 @@
 .blocklyFlyout {
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
 }
+
+
+
+
+/* CIRCUITS */
+
+.react-flow__handle {
+  z-index: 9999 !important;
+}
+
+.react-flow__edge {
+  z-index: 1 !important;
+}

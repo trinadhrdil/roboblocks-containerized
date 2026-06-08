@@ -89,9 +89,20 @@ export default function Workspace({ workspaceRef }: Props) {
       }
     });
 
+    const observer = new ResizeObserver(() => {
+      if (workspaceRef.current) {
+        Blockly.svgResize(workspaceRef.current);
+      }
+    });
+
+    observer.observe(blocklyRef.current);
+
     workspaceRef.current = workspace;
 
-    return () => workspace.dispose();
+    return () => {
+      observer.disconnect();
+      workspace.dispose();
+    };
   }, []);
 
   const addBlock = (type: string) => {
