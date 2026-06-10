@@ -4,18 +4,14 @@ import React, { useEffect, useRef, useState } from "react";
 import * as Blockly from "blockly";
 import { toolbox } from "./Toolbox";
 import "../../blockly";
-
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Search } from "lucide-react";
 
 interface Props {
-  onGenerateCode: (code: string) => void;
   workspaceRef: React.MutableRefObject<Blockly.WorkspaceSvg | null>;
 }
 
-const roboTheme = Blockly.Theme.defineTheme("roboblocks", {
+export const roboTheme = Blockly.Theme.defineTheme("roboblocks", {
   base: Blockly.Themes.Zelos,
 
   componentStyles: {

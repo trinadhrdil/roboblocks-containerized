@@ -24,6 +24,7 @@ import {
   BookOpen,
   User,
   Settings,
+  School,
 } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -36,6 +37,7 @@ const navGroups = [
       { icon: FolderOpen, label: "Projects", href: "#" },
       { icon: Code2, label: "Code Editor", href: "#" },
       { icon: CircuitBoard, label: "Circuit Designer", href: "/circuits" },
+      { icon: School, label: "Classroom", href: "/classroom" },
     ],
   },
   {
@@ -60,7 +62,7 @@ const bottomItems = [{ icon: User, label: "Help", href: "#" }];
 
 const AppSidebar = () => {
   const { state } = useSidebar();
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   return (
     <Sidebar variant="floating" collapsible="icon">

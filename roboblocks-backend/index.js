@@ -6,7 +6,11 @@ const path = require("path");
 const os = require("os");
 const crypto = require("crypto");
 
+const { createServer } = require("http");
+const { Server } = require("socket.io");
+
 const app = express();
+const httpServer = createServer(app);
 const PORT = process.env.PORT || 5000;
 
 const ALLOWED_ORIGINS = [
@@ -180,16 +184,86 @@ function cleanCompileError(stderr) {
     : stderr.substring(0, 500);
 }
 
-app.listen(PORT, () => {
+const io = new Server(httpServer, {
+  cors: { origin: ALLOWED_ORIGINS, methods: ["GET", "POST"] },
+});
+
+// In-memory room state
+const rooms = {};
+
+function getRoom(roomId) {
+  if (!rooms[roomId]) {
+    rooms[roomId] = {
+      blocksJson: null,
+      circuitsJson: [],
+      users: [],
+    };
+  }
+  return rooms[roomId];
+}
+
+io.on("connection", (socket) => {
+  console.log(`[Socket] Connected: ${socket.id}`);
+  let joinedRoom = null;
+  let myUserId = null;
+  let myName = null;
+
+  // ── join_room ─────────────────────────────────────────────
+  socket.on("join_room", ({ roomId, userId, name }) => {
+    joinedRoom = roomId;
+    myUserId = userId;
+    myName = name;
+
+    const room = getRoom(roomId);
+    socket.join(roomId);
+
+    room.users = room.users.filter((u) => u.userId !== userId);
+    room.users.push({ id: socket.id, userId, name });
+
+    socket.emit("room_state", {
+      blocksJson: room.blocksJson,
+      circuitsJson: room.circuitsJson,
+      users: room.users,
+    });
+
+    socket.to(roomId).emit("users_updated", { users: room.users });
+
+    console.log(`[Room:${roomId}] ${name} (${userId}) joined`);
+  });
+
+  // ── blocks_update ─────────────────────────────────────────
+  socket.on("blocks_update", ({ json }) => {
+    console.log("Blocks:", json?.blocks?.blocks?.length || 0);
+
+    rooms[joinedRoom].blocksJson = json;
+
+    socket.to(joinedRoom).emit("blocks_updated", {
+      json,
+    });
+  });
+
+  // ── disconnect ────────────────────────────────────────────
+  socket.on("disconnect", () => {
+    if (!joinedRoom || !rooms[joinedRoom]) return;
+    rooms[joinedRoom].users = rooms[joinedRoom].users.filter(
+      (u) => u.id !== socket.id,
+    );
+    io.to(joinedRoom).emit("users_updated", { users: rooms[joinedRoom].users });
+    console.log(`[Room:${joinedRoom}] ${myName} left`);
+  });
+});
+
+httpServer.listen(PORT, () => {
   console.log(`
 ╔════════════════════════════════════════╗
 ║   RoboBlocks Compile Server            ║
-║   http://localhost:${PORT}               ║
+║   http://localhost:${PORT}                ║
 ╚════════════════════════════════════════╝
 
 Endpoints:
   GET  /health      → server status
   GET  /check-cli   → arduino-cli check
   POST /compile     → C++ → HEX compile
+  WS   /socket.io   → Collaboration
   `);
 });

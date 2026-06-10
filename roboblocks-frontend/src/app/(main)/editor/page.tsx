@@ -68,7 +68,7 @@ export default function EditorPage() {
 
       <div className="flex flex-1 overflow-hidden w-full">
         <div className="flex-1 overflow-hidden w-full">
-          <Workspace workspaceRef={workspaceRef} onGenerateCode={setCode} />
+          <Workspace workspaceRef={workspaceRef} />
         </div>
 
         <div className="w-[400px] flex flex-col shrink-0">

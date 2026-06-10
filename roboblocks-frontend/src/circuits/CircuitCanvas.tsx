@@ -45,6 +45,7 @@ import { Button } from "@/components/ui/button";
 import { Bug, Pause, Play, Plus } from "lucide-react";
 import useCircuitStore from "./store/useCircuitStore";
 import Image from "next/image";
+import { useClassroomStore } from "../classroom/store/classroomStore";
 
 const nodeTypes = {
   arduino: ArduinoUnoNode,
@@ -79,11 +80,17 @@ const initialNodes = [
 
 const initialEdges: any[] = [];
 
-export default function CircuitCanvas() {
+export default function CircuitCanvas({
+  isInCollab = false,
+}: {
+  isInCollab: boolean;
+}) {
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState<Edge[]>([]);
 
-  const { isSimulatorRunning, setIsSimulatorRunning } = useCircuitStore();
+  const { isSimulatorRunning, setIsSimulatorRunning } = isInCollab
+    ? useClassroomStore()
+    : useCircuitStore();
 
   const onConnect = useCallback((connection: Connection) => {
     setEdges((eds) =>
