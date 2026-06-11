@@ -194,9 +194,14 @@ const rooms = {};
 function getRoom(roomId) {
   if (!rooms[roomId]) {
     rooms[roomId] = {
-      blocksJson: null,
+      blocksJson: {
+        blocks: {
+          blocks: [],
+        },
+      },
       circuitsJson: [],
       users: [],
+      cursors: {},
     };
   }
   return rooms[roomId];
@@ -233,12 +238,30 @@ io.on("connection", (socket) => {
 
   // ── blocks_update ─────────────────────────────────────────
   socket.on("blocks_update", ({ json }) => {
-    console.log("Blocks:", json?.blocks?.blocks?.length || 0);
+    if (!joinedRoom) {
+      console.log("NO ROOM");
+      return;
+    }
 
-    rooms[joinedRoom].blocksJson = json;
+    const room = rooms[joinedRoom];
 
-    socket.to(joinedRoom).emit("blocks_updated", {
-      json,
+    if (!room) {
+      console.log("ROOM NOT FOUND");
+      return;
+    }
+
+    room.blocksJson = json;
+
+    socket.to(joinedRoom).emit("blocks_updated", { json });
+  });
+  socket.on("cursor_move", ({ x, y }) => {
+    if (!joinedRoom) return;
+
+    socket.to(joinedRoom).emit("cursor_updated", {
+      userId: myUserId,
+      name: myName,
+      x,
+      y,
     });
   });
 

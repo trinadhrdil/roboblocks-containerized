@@ -17,7 +17,7 @@ export default function CodePanel({ code }: Props) {
         theme="vs-dark"
         value={code || "// Drag the blocks to generate code..."}
         options={{
-          readOnly: true,
+          readOnly: false,
           minimap: { enabled: false },
           fontSize: 13,
           fontFamily: "JetBrains Mono, Fira Code, monospace",

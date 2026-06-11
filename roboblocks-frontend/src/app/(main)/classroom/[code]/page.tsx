@@ -1,56 +1,43 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import * as Blockly from "blockly";
 import { useParams, useRouter } from "next/navigation";
 import { useCollaboration } from "@/src/classroom/hooks/useCollaborator";
-import { toolbox } from "@/src/components/editor/Toolbox";
-import { roboTheme } from "@/src/components/editor/Workspace";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft } from "lucide-react";
 import ClassroomBlocks from "@/src/classroom/components/ClassroomBlocks";
-
-function getOrCreateUserId(): string {
-  const key = "roboblocks_uid";
-  let uid = localStorage.getItem(key);
-  if (!uid) {
-    uid = Math.random().toString(36).substring(2, 10);
-    localStorage.setItem(key, uid);
-  }
-  return uid;
-}
-
-function getUserName(): string {
-  const key = "roboblocks_uname";
-  let name = localStorage.getItem(key);
-  if (!name) {
-    name = `User_${Math.random().toString(36).substring(2, 5).toUpperCase()}`;
-    localStorage.setItem(key, name);
-  }
-  return name;
-}
+import keycloak from "@/src/lib/keycloak";
 
 export default function CollabRoom() {
   const params = useParams();
   const code = params.code as string;
   const router = useRouter();
+  const [user, setUser] = useState<any>();
 
-  const userId = getOrCreateUserId();
-  const userName = getUserName();
+  useEffect(() => {
+    const u = async () => {
+      if (!keycloak?.authenticated) return;
+
+      const user = await keycloak?.loadUserProfile();
+      setUser(user);
+    };
+    u();
+  }, []);
 
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
   const isRemote = useRef(false);
 
   const collab = useCollaboration({
     roomId: code!,
-    userId,
-    name: userName,
+    userId: user?.id,
+    name: user?.username,
     onBlocksUpdated: (json) => {
       try {
         isRemote.current = true;
 
-        if (workspaceRef.current) {
+        if (workspaceRef.current && json) {
           workspaceRef.current.clear();
 
           Blockly.serialization.workspaces.load(json, workspaceRef.current);
@@ -65,7 +52,7 @@ export default function CollabRoom() {
       try {
         isRemote.current = true;
 
-        if (workspaceRef.current) {
+        if (workspaceRef.current && json) {
           workspaceRef.current.clear();
 
           Blockly.serialization.workspaces.load(json, workspaceRef.current);
@@ -77,65 +64,6 @@ export default function CollabRoom() {
       }
     },
   });
-
-  // Blockly workspace
-  // useEffect(() => {
-  // if (!blocklyRef.current) return;
-
-  // const workspace = Blockly.inject(blocklyRef.current, {
-  //   toolbox: {
-  //     kind: "flyoutToolbox",
-  //     contents: toolbox.contents[0].contents,
-  //   },
-  //   trashcan: true,
-
-  //   scrollbars: true,
-
-  //   renderer: "zelos",
-
-  //   theme: roboTheme,
-
-  //   zoom: {
-  //     controls: true,
-  //     wheel: true,
-  //     startScale: 1,
-  //     maxScale: 1.2,
-  //     minScale: 0.7,
-  //   },
-
-  //   grid: {
-  //     spacing: 20,
-  //     length: 2,
-  //     colour: "#27272a",
-  //     snap: true,
-  //   },
-  // });
-
-  // workspace.addChangeListener((event) => {
-  //   if (event.type === Blockly.Events.BLOCK_DRAG) {
-  //     const dragEvent = event as any;
-
-  //     if (dragEvent.isStart) {
-  //       workspace.getFlyout()?.setVisible(false);
-  //     }
-  //   }
-  // });
-
-  // const observer = new ResizeObserver(() => {
-  //   if (workspaceRef.current) {
-  //     Blockly.svgResize(workspaceRef.current);
-  //   }
-  // });
-
-  // observer.observe(blocklyRef.current);
-
-  // workspaceRef.current = workspace;
-
-  // return () => {
-  //   observer.disconnect();
-  //   workspace.dispose();
-  // };
-  // }, []);
 
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col bg-background ">
@@ -162,12 +90,12 @@ export default function CollabRoom() {
 
         {/* Users */}
         <div className="flex gap-1.5">
-          {collab.users.map((u) => (
+          {collab.users.map((u, index) => (
             <div
-              key={u.userId}
-              className={`px-2 py-1 rounded-full text-xs ${u.userId === userId ? "bg-blue-900/10 border-blue-500/30 text-blue-400" : "bg-slate-800 border-slate-700 text-slate-400"}`}
+              key={index}
+              className={`px-2 py-1 rounded-full text-xs ${u.userId === user?.id ? "bg-blue-900/10 border-blue-500/30 text-blue-400" : "bg-slate-800 border-slate-700 text-slate-400"}`}
             >
-              {u.name} {u.userId === userId ? "(you)" : ""}
+              {u.name} {u.userId === user?.id ? "(you)" : ""}
             </div>
           ))}
         </div>
@@ -175,9 +103,11 @@ export default function CollabRoom() {
 
       {/* ── Blocks panel ── */}
       <ClassroomBlocks
+        collab={collab}
         workspaceRef={workspaceRef}
         isRemote={isRemote}
         onBlocksUpdated={collab.emitBlocks}
+        emitCursor={collab.emitCursor}
       />
     </div>
   );

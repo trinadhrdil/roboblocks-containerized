@@ -10,6 +10,13 @@ export interface CollabUser {
   name: string;
 }
 
+export interface CursorUser {
+  userId: string;
+  name: string;
+  x: number;
+  y: number;
+}
+
 interface UseCollaborationOptions {
   roomId: string;
   userId: string;
@@ -17,6 +24,8 @@ interface UseCollaborationOptions {
   onBlocksUpdated: (json: any) => void;
 
   onInitialState: (json: any, components: unknown[]) => void;
+
+  onRemoteBlockMove?: (blockId: string, x: number, y: number) => void;
 }
 
 export function useCollaboration({
@@ -29,6 +38,8 @@ export function useCollaboration({
   const socketRef = useRef<Socket | null>(null);
   const [connected, setConnected] = useState(false);
   const [users, setUsers] = useState<CollabUser[]>([]);
+
+  const cursorsRef = useRef<Record<string, any>>({});
 
   useEffect(() => {
     const socket = io(SERVER, { transports: ["websocket"] });
@@ -47,8 +58,27 @@ export function useCollaboration({
     });
 
     socket.on("users_updated", ({ users: u }) => setUsers(u));
+
     socket.on("blocks_updated", ({ json }) => onBlocksUpdated(json));
 
+    socket.on("cursor_updated", (cursor) => {
+      const existing = cursorsRef.current[cursor.userId];
+
+      if (!existing) {
+        cursorsRef.current[cursor.userId] = {
+          ...cursor,
+          renderX: cursor.x,
+          renderY: cursor.y,
+          targetX: cursor.x,
+          targetY: cursor.y,
+        };
+
+        return;
+      }
+
+      existing.targetX = cursor.x;
+      existing.targetY = cursor.y;
+    });
     return () => {
       socket.disconnect();
     };
@@ -58,5 +88,18 @@ export function useCollaboration({
     socketRef.current?.emit("blocks_update", { json });
   }, []);
 
-  return { connected, users, emitBlocks };
+  const emitCursor = useCallback(({ x, y }: { x: number; y: number }) => {
+    socketRef.current?.emit("cursor_move", {
+      x,
+      y,
+    });
+  }, []);
+
+  return {
+    connected,
+    users,
+    cursorsRef,
+    emitBlocks,
+    emitCursor,
+  };
 }

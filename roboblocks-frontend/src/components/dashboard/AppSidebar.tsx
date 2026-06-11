@@ -44,7 +44,7 @@ const navGroups = [
     label: "Tools",
     items: [
       { icon: Cpu, label: "Devices", href: "#" },
-      { icon: Terminal, label: "Serial Monitor", href: "#" },
+      { icon: Terminal, label: "Serial Monitor", href: "/serial-monitor" },
       { icon: ClipboardList, label: "Assignments", href: "#" },
       { icon: BookOpen, label: "Resources", href: "#" },
     ],
