@@ -14,7 +14,7 @@ export default function CodePanel({ code }: Props) {
         height="70%"
         width="100%"
         language="cpp"
-        theme="vs-dark"
+        theme="vs-light"
         value={code || "// Drag the blocks to generate code..."}
         options={{
           readOnly: false,

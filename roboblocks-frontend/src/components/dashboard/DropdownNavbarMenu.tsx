@@ -21,7 +21,7 @@ const DropdownNavbarMenu = ({
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-50 bg-indigo-900/10 backdrop-blur-lg">
+      <DropdownMenuContent align="end" className="w-50">
         <DropdownMenuGroup>
           <div className="p-2 flex items-center gap-2">
             <div>

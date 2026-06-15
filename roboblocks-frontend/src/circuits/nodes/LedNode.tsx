@@ -18,8 +18,7 @@ export default function LedNode({ data }: Props) {
         style={{
           zIndex: 0,
           ...(data.isOn && {
-            filter: "brightness(3)",
-            textShadow: "0 0 20px rgba(0, 0, 0, 1)",
+            filter: "brightness(2)",
           }),
         }}
         height={50}

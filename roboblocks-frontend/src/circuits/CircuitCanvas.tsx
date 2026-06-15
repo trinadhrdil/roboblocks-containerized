@@ -25,14 +25,6 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 
 import type { Connection, Edge, NodeChange, EdgeChange } from "reactflow";
 
@@ -83,7 +75,7 @@ const initialEdges: any[] = [];
 export default function CircuitCanvas({
   isInCollab = false,
 }: {
-  isInCollab: boolean;
+  isInCollab?: boolean;
 }) {
   const [nodes, setNodes] = useState(initialNodes);
   const [edges, setEdges] = useState<Edge[]>([]);

@@ -4,9 +4,20 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
+import { ArrowRight } from "lucide-react";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { ButtonGroup } from "@/components/ui/button-group";
 
 const LS_KEY = "roboblocks_classrooms";
 
@@ -26,6 +37,7 @@ export default function ClassroomPage() {
   const [classrooms, setClassrooms] = useState<SavedClassroom[]>([]);
   const [newName, setNewName] = useState("");
   const [joinCode, setJoinCode] = useState("");
+  const [role, setRole] = useState<"student" | "teacher">("student");
 
   useEffect(() => {
     try {
@@ -77,84 +89,124 @@ export default function ClassroomPage() {
   };
 
   return (
-    <div className="container mx-auto flex min-h-[80vh] items-center justify-center px-4">
-      <div className="w-sm">
-        <Card>
-          <CardHeader>
-            <CardTitle>Classroom</CardTitle>
-          </CardHeader>
+    <div className="w-full flex flex-col p-5 justify-center">
+      <div className="flex gap-2 mb-20">
+        <Button
+          variant={role === "student" ? "default" : "outline"}
+          onClick={() => setRole("student")}
+        >
+          Student
+        </Button>
+        <Button
+          variant={role === "teacher" ? "default" : "outline"}
+          onClick={() => setRole("teacher")}
+        >
+          Teacher
+        </Button>
+      </div>
 
-          <CardContent className="space-y-6">
-            <Tabs defaultValue="create">
-              <TabsList variant="default" className="grid w-full grid-cols-2">
-                <TabsTrigger value="create">Create New</TabsTrigger>
+      {role === "student" && (
+        <div className="w-full flex flex-col gap-2 items-center">
+          <h1 className="text-3xl font-bold">Join Classroom</h1>
+          <p className="text-muted-foreground">
+            Enter the code provided by your teacher
+          </p>
 
-                <TabsTrigger value="join">Join Existing</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="create" className="space-y-4">
+          <div className="flex gap-2 items-center mt-2">
+            <Field>
+              <ButtonGroup>
                 <Input
-                  placeholder="Enter classroom name..."
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-                />
-
-                <Button
-                  className="w-full"
-                  disabled={!newName.trim()}
-                  onClick={handleCreate}
-                >
-                  Create Classroom
-                </Button>
-              </TabsContent>
-
-              <TabsContent value="join" className="space-y-4">
-                <Input
-                  placeholder="Enter classroom code..."
-                  value={joinCode}
                   onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === "Enter" && handleJoin()}
+                  id="input-button-group"
+                  value={joinCode}
+                  placeholder="Enter classroom code..."
                 />
-
                 <Button
-                  className="w-full"
                   disabled={joinCode.trim().length < 4}
                   onClick={handleJoin}
                 >
-                  Join Classroom
+                  Join
                 </Button>
-              </TabsContent>
-            </Tabs>
+              </ButtonGroup>
+            </Field>
+          </div>
+        </div>
+      )}
 
-            {classrooms.length > 0 && (
-              <div className="space-y-3">
-                <h3 className="font-semibold">Recent Classrooms</h3>
+      {role === "teacher" && (
+        <div className="space-y-4 w-96 mx-auto">
+          <Tabs defaultValue="create">
+            <TabsList variant="default" className="grid w-full grid-cols-2">
+              <TabsTrigger value="create">Create New</TabsTrigger>
 
-                {classrooms.map((room) => (
-                  <Card
-                    key={room.id}
-                    className="cursor-pointer transition hover:bg-muted/50"
-                    onClick={() => router.push(`/classroom/${room.id}`)}
-                  >
-                    <CardContent className="flex items-center justify-between p-4">
-                      <div>
-                        <p className="font-medium">{room.name}</p>
+              <TabsTrigger value="join">Join Existing</TabsTrigger>
+            </TabsList>
 
-                        <p className="text-sm text-muted-foreground">
-                          Code: {room.id}
-                        </p>
-                      </div>
+            <TabsContent value="create" className="space-y-2 mt-2">
+              <Input
+                placeholder="Enter classroom name..."
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleCreate()}
+              />
 
-                      <span>→</span>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+              <Button
+                className="w-full"
+                disabled={!newName.trim()}
+                onClick={handleCreate}
+              >
+                Create Classroom
+              </Button>
+            </TabsContent>
+
+            <TabsContent value="join" className="space-y-2 mt-2">
+              <Input
+                placeholder="Enter classroom code..."
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                onKeyDown={(e) => e.key === "Enter" && handleJoin()}
+              />
+
+              <Button
+                className="w-full"
+                disabled={joinCode.trim().length < 4}
+                onClick={handleJoin}
+              >
+                Join Classroom
+              </Button>
+            </TabsContent>
+          </Tabs>
+        </div>
+      )}
+
+      {classrooms.length > 0 && (
+        <div className="space-y-3 mt-10">
+          <h3 className="text-lg font-bold">Recent Classrooms</h3>
+
+          <div className="grid grid-cols-3 gap-4">
+            {classrooms.map((room) => (
+              <Item
+                variant={"muted"}
+                key={room.id}
+                onClick={() => router.push(`/classroom/${room.id}`)}
+              >
+                <ItemContent>
+                  <ItemTitle>{room.name}</ItemTitle>
+                  <ItemDescription>
+                    {new Date(room.createdAt).toLocaleDateString()}
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Button variant="ghost" size="icon">
+                    <ArrowRight />
+                  </Button>
+                </ItemActions>
+              </Item>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

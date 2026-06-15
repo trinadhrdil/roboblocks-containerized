@@ -15,16 +15,21 @@ export const roboTheme = Blockly.Theme.defineTheme("roboblocks", {
   base: Blockly.Themes.Zelos,
 
   componentStyles: {
-    workspaceBackgroundColour: "#09090b",
-    toolboxBackgroundColour: "#18181b",
-    toolboxForegroundColour: "#fafafa",
-    flyoutBackgroundColour: "#27272a",
-    flyoutForegroundColour: "#fafafa",
+    workspaceBackgroundColour: "#fafafa",
+    toolboxBackgroundColour: "#ffffff",
+    toolboxForegroundColour: "#09090b",
+
+    flyoutBackgroundColour: "#ffffff",
+    flyoutForegroundColour: "#09090b",
     flyoutOpacity: 1,
-    scrollbarColour: "#52525b",
+
+    scrollbarColour: "#e4e4e7",
+
     insertionMarkerColour: "#06b6d4",
     insertionMarkerOpacity: 0.3,
+
     selectedGlowColour: "#38bdf8",
+
     markerColour: "#38bdf8",
     cursorColour: "#38bdf8",
   },
@@ -129,8 +134,8 @@ export default function Workspace({ workspaceRef }: Props) {
   return (
     <div className="flex h-[calc(100vh-7rem)] overflow-hidden">
       {/* Categories */}
-      <div className="w-56 border-r border-zinc-800 bg-zinc-950 flex flex-col">
-        <div className="p-3 border-b border-zinc-800">
+      <div className="w-56 border-r flex flex-col">
+        <div className="p-3 border-b">
           <h3 className="font-semibold text-sm text-zinc-400 uppercase">
             Categories
           </h3>
@@ -142,16 +147,18 @@ export default function Workspace({ workspaceRef }: Props) {
               const Icon = category.icon;
 
               return (
-                <Button
+                <button
                   key={category.name}
-                  variant="ghost"
-                  size="lg"
-                  className="w-full justify-start gap-2 text-white transition-all"
+                  className={`w-full flex items-center p-2 px-3 justify-start gap-2 rounded-md transition-colors ${
+                    selectedCategory.name === category.name
+                      ? "text-white"
+                      : "text-black"
+                  }`}
                   style={{
                     backgroundColor:
                       selectedCategory.name === category.name
                         ? category.colour
-                        : category.colour + "15",
+                        : `${category.colour}20`,
                   }}
                   onClick={() => {
                     setSelectedCategory(category);
@@ -173,7 +180,7 @@ export default function Workspace({ workspaceRef }: Props) {
                     }}
                   />
                   {category.name}
-                </Button>
+                </button>
               );
             })}
           </div>

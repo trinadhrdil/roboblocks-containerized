@@ -38,8 +38,8 @@ export default function EditorPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] bg-[#0f0f0f] text-white overflow-hidden">
-      <nav className="h-12 bg-[#1a1a1a] border-b-2 border-primary flex items-center px-4 gap-4 shrink-0">
+    <div className="flex flex-col h-[calc(100vh-4rem)] bg-background overflow-hidden">
+      <nav className="h-12 bg-background border-b-2 border-primary flex items-center px-4 gap-4 shrink-0">
         <Button variant="ghost" onClick={() => router.push("/")}>
           <ChevronLeft size={16} /> Back
         </Button>
@@ -48,7 +48,7 @@ export default function EditorPage() {
 
         <span className="font-semibold text-sm">{project.name}</span>
 
-        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-400 text-xs font-medium">
+        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500 border border-violet-500/30 text-white text-xs font-medium">
           <Cpu size={12} />
           {device?.name}
         </div>
@@ -72,7 +72,7 @@ export default function EditorPage() {
         </div>
 
         <div className="w-[400px] flex flex-col shrink-0">
-          <div className="h-8 bg-[#111] flex items-center px-4 shrink-0 border-b border-[#222]">
+          <div className="h-8 bg-background flex items-center px-4 shrink-0 border-b border-border">
             <span className="text-[11px] text-gray-500 font-mono tracking-widest">
               ARDUINO C++
             </span>

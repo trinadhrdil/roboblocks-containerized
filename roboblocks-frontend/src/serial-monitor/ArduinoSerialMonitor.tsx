@@ -1,18 +1,59 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+} from "@/components/ui/field";
+import { Switch } from "@/components/ui/switch";
+import { Radio, RadioOff } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
+
+const getDeviceName = (vendorId?: number) => {
+  switch (vendorId) {
+    case 9025:
+      return "Arduino";
+
+    case 6790:
+      return "CH340 USB Serial";
+
+    case 4292:
+      return "Silicon Labs CP210x";
+
+    default:
+      return "Unknown Device";
+  }
+};
 
 export default function ArduinoSerialMonitor() {
   const [logs, setLogs] = useState<any[]>([]);
   const [connected, setConnected] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
+  const [stickToBottom, setStickToBottom] = useState(true);
+  const [deviceInfo, setDeviceInfo] = useState<any>(null);
 
   useEffect(() => {
-    logRef.current?.scrollTo({
-      top: logRef.current.scrollHeight,
-      behavior: "smooth",
-    });
-  }, [logs]);
+    if (stickToBottom) {
+      logRef.current?.scrollTo({
+        top: logRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  }, [logs, stickToBottom]);
+
+  const handleScroll = () => {
+    const el = logRef.current;
+
+    if (!el) return;
+
+    const isAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 10;
+
+    setStickToBottom(isAtBottom);
+  };
 
   const portRef = useRef<any>(null);
   const readerRef = useRef<any>(null);
@@ -28,6 +69,13 @@ export default function ArduinoSerialMonitor() {
 
       await port.open({
         baudRate: 9600,
+      });
+
+      const info = port.getInfo();
+
+      setDeviceInfo({
+        usbVendorId: info.usbVendorId,
+        usbProductId: info.usbProductId,
       });
 
       portRef.current = port;
@@ -75,13 +123,6 @@ export default function ArduinoSerialMonitor() {
       console.error("READ ERROR:", err);
     }
   };
-  const sendCommand = async (command: string) => {
-    if (!writerRef.current) return;
-
-    await writerRef.current.write(command + "\n");
-
-    addLog(`Sent: ${command}`);
-  };
 
   const disconnectArduino = async () => {
     try {
@@ -106,50 +147,74 @@ export default function ArduinoSerialMonitor() {
   };
 
   return (
-    <div
-      style={{
-        padding: "30px",
-      }}
-    >
-      <h1>Arduino Serial Monitor</h1>
+    <div className="p-5">
+      <h1 className="text-2xl font-bold mb-5">Serial Monitor</h1>
 
-      <div
-        style={{
-          display: "flex",
-          gap: "10px",
-          marginBottom: "20px",
-        }}
-      >
-        <button onClick={connectArduino}>Connect</button>
-
-        <button disabled={!connected} onClick={disconnectArduino}>
-          Disconnect
-        </button>
-
-        <button disabled={!connected} onClick={() => sendCommand("LED_ON")}>
-          LED ON
-        </button>
-
-        <button disabled={!connected} onClick={() => sendCommand("LED_OFF")}>
-          LED OFF
-        </button>
+      <div className="my-3">
+        <Button
+          size="lg"
+          onClick={connected ? disconnectArduino : connectArduino}
+        >
+          {connected ? (
+            <>
+              <RadioOff /> Disconnect
+            </>
+          ) : (
+            <>
+              <Radio /> Connect
+            </>
+          )}
+        </Button>
       </div>
 
       <div
         ref={logRef}
-        style={{
-          background: "#000",
-          color: "#00ff00",
-          height: "400px",
-          overflowY: "auto",
-          padding: "10px",
-          borderRadius: "10px",
-          whiteSpace: "pre-wrap",
-        }}
+        onScroll={handleScroll}
+        className="bg-zinc-100 text-zinc-900 h-110 overflow-y-auto p-3 rounded-lg whitespace-pre-wrap"
       >
-        {logs.map((log, index) => (
-          <div key={index}>{log}</div>
-        ))}
+        {logs.length > 0 ? (
+          logs.map((log, index) => (
+            <div key={index} className="text-sm">
+              {log}
+            </div>
+          ))
+        ) : (
+          <div className="flex flex-col items-center justify-center w-full h-full">
+            <RadioOff className="text-black mb-2" size={50} />
+            <h1 className="text-xl text-black font-semibold">
+              No Device Connected
+            </h1>
+            <p className="text-zinc-700">
+              Connect your device first to see the logs
+            </p>
+          </div>
+        )}
+      </div>
+      <div className="flex items-center justify-between mt-2">
+        <div>
+          <p className={`text-sm ${connected ? `text-green-500` : ``}`}>
+            Connected Device:{" "}
+            {connected ? getDeviceName(deviceInfo?.usbVendorId) : "None"}
+          </p>
+          <p className={`text-sm ${connected ? `text-green-500` : ``}`}>
+            {/* Port: {connected ? port : "None"} */}
+          </p>
+        </div>
+        <FieldGroup className="w-50">
+          <FieldLabel htmlFor="switch-share">
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldTitle>Stick to bottom</FieldTitle>
+              </FieldContent>
+              <Switch
+                disabled={!logs.length}
+                id="switch-share"
+                checked={stickToBottom}
+                onCheckedChange={setStickToBottom}
+              />
+            </Field>
+          </FieldLabel>
+        </FieldGroup>
       </div>
     </div>
   );

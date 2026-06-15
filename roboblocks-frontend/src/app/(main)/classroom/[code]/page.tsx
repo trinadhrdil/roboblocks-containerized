@@ -91,12 +91,9 @@ export default function CollabRoom() {
         {/* Users */}
         <div className="flex gap-1.5">
           {collab.users.map((u, index) => (
-            <div
-              key={index}
-              className={`px-2 py-1 rounded-full text-xs ${u.userId === user?.id ? "bg-blue-900/10 border-blue-500/30 text-blue-400" : "bg-slate-800 border-slate-700 text-slate-400"}`}
-            >
+            <Badge key={index}>
               {u.name} {u.userId === user?.id ? "(you)" : ""}
-            </div>
+            </Badge>
           ))}
         </div>
       </div>

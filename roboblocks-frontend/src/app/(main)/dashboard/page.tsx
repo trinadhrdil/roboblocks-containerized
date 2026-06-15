@@ -30,7 +30,6 @@ const Dashboard = () => {
   const loadProject = useEditorStore((s) => s.loadProject);
 
   const [projects, setProjects] = useState<any[]>([]);
-  const [showModal, setShowModal] = useState(false);
   const [newName, setNewName] = useState("");
   const [newDevice, setNewDevice] = useState("arduino-uno");
 
